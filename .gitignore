@@ -1,0 +1,58 @@
+# ── Segredos (nunca versionar) ─────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ── Ambiente virtual ───────────────────────────────
+.venv/
+venv/
+env/
+
+# ── Python ─────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+pip-wheel-metadata/
+
+# ── Testes, cobertura e análise estática ───────────
+.pytest_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+
+# ── Logs e dados locais ────────────────────────────
+*.log
+logs/
+*.sqlite
+*.sqlite3
+*.db
+
+# ── Resultados de evals (o dataset em tests/evals/ é versionado) ──
+tests/evals/resultados/
+tests/evals/*.csv
+
+# ── Editores e sistema operacional ─────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Claude Code (configuração local do usuário) ────
+.claude/settings.local.json
+
+# ── Docker ─────────────────────────────────────────
+docker-compose.override.yml

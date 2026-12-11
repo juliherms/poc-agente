@@ -1,0 +1,83 @@
+"""Rotas HTTP: `/v1/ask` e health checks."""
+
+import time
+import uuid
+
+import structlog
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
+
+from card_agent.api.esquemas import Metadados, Problema, RequisicaoPergunta, RespostaPergunta
+from card_agent.prompts import TEMPLATE_AVISO_DADO_SENSIVEL
+
+roteador = APIRouter()
+_log = structlog.get_logger("perguntas")
+
+
+@roteador.post(
+    "/v1/ask",
+    response_model=RespostaPergunta,
+    responses={
+        422: {"model": Problema},
+        429: {"model": Problema},
+        500: {"model": Problema},
+        503: {"model": Problema},
+    },
+)
+async def perguntar(corpo: RequisicaoPergunta, requisicao: Request) -> RespostaPergunta:
+    inicio = time.perf_counter()
+    config = requisicao.app.state.configuracoes
+    id_sessao = str(corpo.session_id or uuid.uuid4())
+
+    resultado = await requisicao.app.state.grafo.ainvoke(
+        {
+            "pergunta_bruta": corpo.question,
+            "tentativas": 0,
+            "erros_validacao": [],
+            "tokens_prompt": 0,
+            "tokens_resposta": 0,
+        },
+        config={"configurable": {"thread_id": id_sessao}},
+    )
+
+    detectado = bool(resultado.get("dados_sensiveis_detectados"))
+    resposta = resultado["resposta"]
+    if detectado:
+        resposta = f"{TEMPLATE_AVISO_DADO_SENSIVEL}\n\n{resposta}"
+
+    latencia_ms = int((time.perf_counter() - inicio) * 1000)
+    id_requisicao = getattr(requisicao.state, "request_id", "")
+    _log.info(
+        "pergunta_respondida",
+        session_id=id_sessao,
+        intent=resultado["intencao"],
+        latency_ms=latencia_ms,
+        prompt_tokens=resultado.get("tokens_prompt", 0),
+        completion_tokens=resultado.get("tokens_resposta", 0),
+    )
+    return RespostaPergunta(
+        session_id=id_sessao,
+        answer=resposta,
+        intent=resultado["intencao"],
+        sensitive_data_detected=detectado,
+        metadata=Metadados(
+            model=config.openai_model,
+            prompt_tokens=resultado.get("tokens_prompt", 0),
+            completion_tokens=resultado.get("tokens_resposta", 0),
+            latency_ms=latencia_ms,
+            request_id=id_requisicao,
+        ),
+    )
+
+
+@roteador.get("/health/live")
+async def vivo() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@roteador.get("/health/ready")
+async def pronto(requisicao: Request) -> JSONResponse:
+    estado = requisicao.app.state
+    if getattr(estado, "configuracoes", None) and getattr(estado, "grafo", None):
+        return JSONResponse({"status": "ok"})
+    return JSONResponse({"status": "indisponivel"}, status_code=503)

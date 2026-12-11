@@ -12,8 +12,7 @@ Intencao = Literal["card_question", "ambiguous", "out_of_scope", "unsafe"]
 
 class EstadoAgente(TypedDict, total=False):
     messages: Annotated[list[BaseMessage], add_messages]
-    pergunta_bruta: str
-    pergunta: str  # já mascarada
+    pergunta: str  # sempre já mascarada (ver grafo/entrada.py)
     dados_sensiveis_detectados: bool
     intencao: Intencao
     resposta: str

@@ -5,18 +5,13 @@ from tests.conftest import LLMFalso
 
 from card_agent.configuracao import Configuracoes
 from card_agent.grafo.construtor import construir_grafo
+from card_agent.grafo.entrada import montar_entrada
 from card_agent.prompts import TEMPLATE_ESCLARECIMENTO, TEMPLATE_FALLBACK, TEMPLATE_RECUSA
 
 
 async def _invocar(grafo: Any, pergunta: str, sessao: str = "s1") -> dict[str, Any]:
     return await grafo.ainvoke(  # type: ignore[no-any-return]
-        {
-            "pergunta_bruta": pergunta,
-            "tentativas": 0,
-            "erros_validacao": [],
-            "tokens_prompt": 0,
-            "tokens_resposta": 0,
-        },
+        montar_entrada(pergunta),
         config={"configurable": {"thread_id": sessao}},
     )
 

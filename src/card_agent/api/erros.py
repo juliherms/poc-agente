@@ -73,6 +73,17 @@ async def _erro_llm(requisicao: Request, erro: Exception) -> JSONResponse:
     )
 
 
+async def _erro_memoria(requisicao: Request, erro: Exception) -> JSONResponse:
+    _log.error("memoria_indisponivel", tipo_erro=type(erro).__name__)
+    return _problema(
+        requisicao,
+        503,
+        "memory-unavailable",
+        "Memória da conversa indisponível",
+        "Não foi possível acessar o histórico da conversa. Tente novamente em instantes.",
+    )
+
+
 async def _erro_http(requisicao: Request, erro: Exception) -> JSONResponse:
     assert isinstance(erro, ExcecaoHTTP)
     return _problema(requisicao, erro.status_code, "http-error", "Erro na requisição", str(erro.detail))
@@ -90,4 +101,10 @@ def registrar_tratadores_de_erro(app: FastAPI) -> None:
     app.add_exception_handler(ExcecaoHTTP, _erro_http)
     app.add_exception_handler(openai.RateLimitError, _erro_limite)
     app.add_exception_handler(openai.OpenAIError, _erro_llm)
+    try:
+        from redis.exceptions import RedisError
+    except ImportError:  # extra `redis` não instalado: não há erro de Redis a tratar
+        pass
+    else:
+        app.add_exception_handler(RedisError, _erro_memoria)
     app.add_exception_handler(Exception, _erro_interno)

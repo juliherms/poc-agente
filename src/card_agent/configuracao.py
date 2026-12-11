@@ -1,8 +1,9 @@
 """Carga e validação da configuração (`.env` ou variáveis de ambiente)."""
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field, SecretStr, ValidationError
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -28,8 +29,22 @@ class Configuracoes(BaseSettings):
     max_history_messages: int = Field(10, ge=0)
     max_question_length: int = Field(2000, gt=0)
 
+    # 1 = memória do processo (volátil); 2 = Redis (persistente, com TTL)
+    tipo_memoria: Literal[1, 2] = 1
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_ttl_dias: int = Field(30, ge=1)
+    redis_ttl_renovar_na_leitura: bool = True
+
     app_env: str = "local"
     log_level: str = "INFO"
+
+    @field_validator("tipo_memoria", mode="before")
+    @classmethod
+    def _converter_tipo_memoria(cls, valor: object) -> object:
+        # Variáveis de ambiente chegam como texto; `Literal[1, 2]` não converte "2" sozinho.
+        if isinstance(valor, str) and valor.strip().lstrip("-").isdigit():
+            return int(valor)
+        return valor
 
 
 @lru_cache

@@ -17,6 +17,16 @@ curl -X POST http://localhost:8000/v1/ask \
 
 A documentação OpenAPI fica em `http://localhost:8000/docs`.
 
+## Memória da conversa (Redis opcional)
+
+Por padrão (`TIPO_MEMORIA=1`) o histórico fica na memória do processo e some ao reiniciar. Para persistir com TTL de 30 dias:
+
+```bash
+pip install -e ".[redis]"
+docker compose up -d redis      # Redis Stack (RediSearch + RedisJSON)
+# no .env: TIPO_MEMORIA=2  (REDIS_URL, REDIS_TTL_DIAS e REDIS_TTL_RENOVAR_NA_LEITURA são opcionais)
+```
+
 ## Testes e qualidade
 
 ```bash

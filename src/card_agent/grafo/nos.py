@@ -50,10 +50,12 @@ class NosAgente:
         return anteriores[-limite:] if limite > 0 else []
 
     async def sanitizar_entrada(self, estado: EstadoAgente) -> EstadoAgente:
-        resultado = mascarar_dados_sensiveis(estado["pergunta_bruta"])
+        # A entrada já chega mascarada (montar_entrada); reaplicar é uma segunda barreira.
+        resultado = mascarar_dados_sensiveis(estado["pergunta"])
         return {
             "pergunta": resultado.texto,
-            "dados_sensiveis_detectados": resultado.detectado,
+            "dados_sensiveis_detectados": bool(estado.get("dados_sensiveis_detectados"))
+            or resultado.detectado,
             "messages": [HumanMessage(content=resultado.texto)],
         }
 

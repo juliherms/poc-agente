@@ -19,6 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+redis = ["langgraph-checkpoint-redis>=0.6,<0.7"]
 dev = ["pytest", "pytest-asyncio", "pytest-cov", "httpx", "ruff", "mypy"]
 
 [tool.hatch.build.targets.wheel]
@@ -26,6 +27,8 @@ packages = ["src/card_agent"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+markers = ["redis: exige um Redis Stack em execução (variável REDIS_URL_TESTE)"]
+addopts = "-m 'not redis'"
 testpaths = ["tests"]
 pythonpath = ["src", "."]
 

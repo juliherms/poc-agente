@@ -1,0 +1,22 @@
+services:
+  redis:
+    # Redis Stack: inclui RediSearch e RedisJSON, exigidos pelo checkpointer do LangGraph.
+    image: redis/redis-stack-server:7.4.0-v8
+    container_name: card-agent-redis
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:6379:6379" # somente localhost
+    environment:
+      # AOF para sobreviver a reinícios; noeviction: ao encher, recusa escritas
+      # (a API responde 503) em vez de apagar conversas em silêncio.
+      REDIS_ARGS: "--appendonly yes --appendfsync everysec --maxmemory 512mb --maxmemory-policy noeviction"
+    volumes:
+      - redis-dados:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  redis-dados:

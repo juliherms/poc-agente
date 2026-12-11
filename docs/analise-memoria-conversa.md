@@ -1,5 +1,7 @@
 # Análise: memória de conversa do agente
 
+> **Atualização:** esta análise descreve o `MemorySaver` (`TIPO_MEMORIA=1`). Há agora um backend Redis com TTL (`TIPO_MEMORIA=2`), que resolve os itens 1 a 3 da seção 3 quando ativado. Ver `specs/2026-12-10-memoria-curto-prazo-redis.md`.
+
 Escrito para quem mantém o projeto. Responde três perguntas: o agente guarda histórico de conversa? Qual é o limite configurado? Como validar?
 
 ## 1. Resposta curta

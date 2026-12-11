@@ -8,6 +8,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from card_agent.api.esquemas import Metadados, Problema, RequisicaoPergunta, RespostaPergunta
+from card_agent.grafo.entrada import montar_entrada
 from card_agent.prompts import TEMPLATE_AVISO_DADO_SENSIVEL
 
 roteador = APIRouter()
@@ -30,13 +31,7 @@ async def perguntar(corpo: RequisicaoPergunta, requisicao: Request) -> RespostaP
     id_sessao = str(corpo.session_id or uuid.uuid4())
 
     resultado = await requisicao.app.state.grafo.ainvoke(
-        {
-            "pergunta_bruta": corpo.question,
-            "tentativas": 0,
-            "erros_validacao": [],
-            "tokens_prompt": 0,
-            "tokens_resposta": 0,
-        },
+        montar_entrada(corpo.question),
         config={"configurable": {"thread_id": id_sessao}},
     )
 
@@ -78,6 +73,12 @@ async def vivo() -> dict[str, str]:
 @roteador.get("/health/ready")
 async def pronto(requisicao: Request) -> JSONResponse:
     estado = requisicao.app.state
-    if getattr(estado, "configuracoes", None) and getattr(estado, "grafo", None):
+    memoria = getattr(estado, "memoria", None)
+    if (
+        getattr(estado, "configuracoes", None)
+        and getattr(estado, "grafo", None)
+        and memoria is not None
+        and await memoria.verificar_saude()
+    ):
         return JSONResponse({"status": "ok"})
     return JSONResponse({"status": "indisponivel"}, status_code=503)

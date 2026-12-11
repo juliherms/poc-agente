@@ -24,9 +24,12 @@ def criar_cliente(
     def _criar(intencao: str = "card_question", llm: Any = None) -> TestClient:
         modelo = llm or LLMFalso(["O pagamento mínimo é o menor valor da fatura."]).como_runnable()
 
-        def _construtor(config: Configuracoes) -> Any:
+        def _construtor(config: Configuracoes, checkpointer: Any) -> Any:
             return construir_grafo(
-                config, modelo_resposta=modelo, classificador=fabricar_classificador(intencao)
+                config,
+                modelo_resposta=modelo,
+                classificador=fabricar_classificador(intencao),
+                checkpointer=checkpointer,
             )
 
         cliente = TestClient(criar_app(_construtor), raise_server_exceptions=False)
@@ -146,3 +149,27 @@ def test_logs_nao_contem_segredos_nem_dados_sensiveis(
     assert "pergunta_respondida" in saida  # log estruturado foi emitido
     assert "sk-chave-de-teste-123" not in saida
     assert "4111 1111 1111 1111" not in saida
+
+
+def test_redis_indisponivel_em_runtime_retorna_503_sem_vazar_detalhes(
+    criar_cliente: Callable[..., TestClient],
+) -> None:
+    from redis.exceptions import ConnectionError as ErroConexaoRedis
+
+    llm = _llm_com_erro(ErroConexaoRedis("falha em redis://:segredo@host:6379"))
+    r = criar_cliente(llm=llm).post("/v1/ask", json={"question": "Como funciona a fatura?"})
+    assert r.status_code == 503
+    assert r.json()["type"].endswith("/memory-unavailable")
+    assert "segredo" not in r.text
+
+
+def test_readiness_retorna_503_quando_a_memoria_nao_esta_saudavel(
+    criar_cliente: Callable[..., TestClient],
+) -> None:
+    cliente = criar_cliente()
+
+    async def _doente() -> bool:
+        return False
+
+    cliente.app.state.memoria = type("M", (), {"verificar_saude": staticmethod(_doente)})()  # type: ignore[attr-defined]
+    assert cliente.get("/health/ready").status_code == 503

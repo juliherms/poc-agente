@@ -114,6 +114,7 @@ REDIS_TTL_RENOVAR_NA_LEITURA=true
 # src/card_agent/configuracao.py (trecho acrescentado)
 from typing import Literal
 
+
 class Configuracoes(BaseSettings):
     ...
     tipo_memoria: Literal[1, 2] = 1
@@ -207,13 +208,13 @@ async def abrir_checkpointer(config: Configuracoes) -> AsyncIterator[BaseCheckpo
     from langgraph.checkpoint.redis.aio import AsyncRedisSaver
 
     ttl = {
-        "default_ttl": config.redis_ttl_dias * 24 * 60,          # minutos
+        "default_ttl": config.redis_ttl_dias * 24 * 60,  # minutos
         "refresh_on_read": config.redis_ttl_renovar_na_leitura,
     }
     async with AsyncRedisSaver.from_conn_string(
         config.redis_url.get_secret_value(), ttl=ttl
     ) as saver:
-        await saver.asetup()   # cria índices (idempotente); falha se faltarem módulos ou conexão
+        await saver.asetup()  # cria índices (idempotente); falha se faltarem módulos ou conexão
         yield saver
 ```
 
@@ -240,7 +241,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
 # src/card_agent/api/rotas.py (trecho)
 if config.tipo_memoria == 2:
     try:
-        await app.state.checkpointer._redis.ping()   # ver nota abaixo
+        await app.state.checkpointer._redis.ping()  # ver nota abaixo
     except Exception:
         return 503
 ```

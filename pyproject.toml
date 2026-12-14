@@ -20,6 +20,7 @@ dependencies = [
 
 [project.optional-dependencies]
 redis = ["langgraph-checkpoint-redis>=0.6,<0.7"]
+rag = ["asyncpg>=0.30", "pgvector>=0.3"]
 dev = ["pytest", "pytest-asyncio", "pytest-cov", "httpx", "ruff", "mypy"]
 
 [tool.hatch.build.targets.wheel]
@@ -27,8 +28,11 @@ packages = ["src/card_agent"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-markers = ["redis: exige um Redis Stack em execução (variável REDIS_URL_TESTE)"]
-addopts = "-m 'not redis'"
+markers = [
+  "redis: exige um Redis Stack em execução (REDIS_URL_TESTE)",
+  "rag: exige PostgreSQL com pgvector em execução (POSTGRES_URL_TESTE)",
+]
+addopts = "-m 'not redis and not rag'"
 testpaths = ["tests"]
 pythonpath = ["src", "."]
 
@@ -41,3 +45,7 @@ src = ["src", "tests"]
 strict = true
 files = ["src"]
 plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["asyncpg", "asyncpg.*", "pgvector", "pgvector.*"]
+ignore_missing_imports = true

@@ -162,20 +162,22 @@ from langgraph.graph.message import add_messages
 
 Intent = Literal["card_question", "out_of_scope", "ambiguous", "unsafe"]
 
+
 class AgentState(TypedDict):
     messages: Annotated[list[BaseMessage], add_messages]  # histórico da sessão
-    question: str                 # pergunta já sanitizada
-    has_sensitive_data: bool      # dado sensível detectado na entrada
+    question: str  # pergunta já sanitizada
+    has_sensitive_data: bool  # dado sensível detectado na entrada
     intent: Intent | None
     answer: str | None
     validation_errors: list[str]
-    attempts: int                 # tentativas de geração
+    attempts: int  # tentativas de geração
 ```
 
 ### 6.5 Montagem do grafo (referência)
 
 ```python
 from langgraph.graph import StateGraph, START, END
+
 
 def build_graph(checkpointer):
     g = StateGraph(AgentState)
@@ -218,12 +220,15 @@ def build_graph(checkpointer):
 from pydantic import BaseModel, Field
 from langchain_openai import ChatOpenAI
 
+
 class IntentClassification(BaseModel):
     intent: Intent = Field(description="Categoria da pergunta")
     reason: str = Field(description="Justificativa curta")
 
-classifier = ChatOpenAI(model=settings.openai_model, temperature=0) \
-    .with_structured_output(IntentClassification)
+
+classifier = ChatOpenAI(model=settings.openai_model, temperature=0).with_structured_output(
+    IntentClassification
+)
 ```
 
 ---

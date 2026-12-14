@@ -120,7 +120,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    openai_api_key: SecretStr                       # obrigatória → fail fast
+    openai_api_key: SecretStr  # obrigatória → fail fast
     openai_model: str = "gpt-4o-mini"
     openai_temperature: float = Field(0.2, ge=0, le=2)
     openai_timeout_s: int = Field(30, gt=0)
@@ -149,7 +149,7 @@ from card_agent.config import Settings
 
 def build_chat_model(settings: Settings, *, temperature: float | None = None) -> ChatOpenAI:
     return ChatOpenAI(
-        api_key=settings.openai_api_key,   # SecretStr; não é exposta em logs
+        api_key=settings.openai_api_key,  # SecretStr; não é exposta em logs
         model=settings.openai_model,
         temperature=settings.openai_temperature if temperature is None else temperature,
         timeout=settings.openai_timeout_s,
@@ -330,16 +330,26 @@ def build_graph():
 
     g.add_edge(START, "sanitize_input")
     g.add_edge("sanitize_input", "classify_intent")
-    g.add_conditional_edges("classify_intent", route_by_intent, {
-        "card_question": "generate_answer",
-        "ambiguous": "ask_clarification",
-        "out_of_scope": "refuse",
-        "unsafe": "refuse",
-    })
+    g.add_conditional_edges(
+        "classify_intent",
+        route_by_intent,
+        {
+            "card_question": "generate_answer",
+            "ambiguous": "ask_clarification",
+            "out_of_scope": "refuse",
+            "unsafe": "refuse",
+        },
+    )
     g.add_edge("generate_answer", "validate_answer")
-    g.add_conditional_edges("validate_answer", route_after_validation, {
-        "ok": END, "retry": "generate_answer", "fallback": "fallback",
-    })
+    g.add_conditional_edges(
+        "validate_answer",
+        route_after_validation,
+        {
+            "ok": END,
+            "retry": "generate_answer",
+            "fallback": "fallback",
+        },
+    )
     for n in ("ask_clarification", "refuse", "fallback"):
         g.add_edge(n, END)
 
@@ -416,11 +426,13 @@ Classifique a última pergunta do usuário, considerando o histórico:
 # src/card_agent/security/masking.py  (assinatura)
 from dataclasses import dataclass
 
+
 @dataclass(frozen=True)
 class MaskResult:
     text: str
     detected: bool
-    kinds: frozenset[str]   # {"pan", "cvv", "cpf", "expiry"}
+    kinds: frozenset[str]  # {"pan", "cvv", "cpf", "expiry"}
+
 
 def mask_sensitive(text: str) -> MaskResult: ...
 ```
@@ -487,7 +499,7 @@ from card_agent.graph.builder import build_graph
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    app.state.settings = get_settings()      # fail fast se faltar OPENAI_API_KEY
+    app.state.settings = get_settings()  # fail fast se faltar OPENAI_API_KEY
     app.state.graph = build_graph()
     yield
 

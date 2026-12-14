@@ -1,9 +1,10 @@
 """Carga e validação da configuração (`.env` ou variáveis de ambiente)."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -35,16 +36,40 @@ class Configuracoes(BaseSettings):
     redis_ttl_dias: int = Field(30, ge=1)
     redis_ttl_renovar_na_leitura: bool = True
 
+    # RAG sobre o contrato dos cartões: 0 = desligado (padrão); 1 = ligado
+    utilizar_rag: Literal[0, 1] = 0
+    rag_arquivo: Path = Path("data/ContratoCartoes.md")
+    postgres_url: SecretStr = SecretStr(
+        "postgresql://card_agent:card_agent_local@localhost:5433/card_agent"
+    )
+    ingest_api_key: SecretStr = SecretStr("")
+    openai_embedding_model: str = "text-embedding-3-small"
+    embedding_dimensoes: int = Field(1536, ge=1, le=2000)
+    ingest_lote_embedding: int = Field(64, ge=1, le=256)
+    rag_chunk_tokens: int = Field(700, ge=100, le=4000)
+    rag_chunk_sobreposicao: int = Field(100, ge=0)
+    rag_top_k: int = Field(5, ge=1, le=20)
+    rag_score_minimo: float = Field(0.25, ge=0, le=1)
+
     app_env: str = "local"
     log_level: str = "INFO"
 
-    @field_validator("tipo_memoria", mode="before")
+    @field_validator("tipo_memoria", "utilizar_rag", mode="before")
     @classmethod
-    def _converter_tipo_memoria(cls, valor: object) -> object:
+    def _converter_inteiro_literal(cls, valor: object) -> object:
         # Variáveis de ambiente chegam como texto; `Literal[1, 2]` não converte "2" sozinho.
         if isinstance(valor, str) and valor.strip().lstrip("-").isdigit():
             return int(valor)
         return valor
+
+    @model_validator(mode="after")
+    def _validar_rag(self) -> "Configuracoes":
+        if self.rag_chunk_sobreposicao >= self.rag_chunk_tokens:
+            raise ValueError("rag_chunk_sobreposicao deve ser menor que rag_chunk_tokens")
+        chave = self.ingest_api_key.get_secret_value()
+        if chave and len(chave) < 16:
+            raise ValueError("ingest_api_key deve ter ao menos 16 caracteres")
+        return self
 
 
 @lru_cache

@@ -22,8 +22,12 @@ def construir_grafo(
     modelo_resposta: BaseChatModel | None = None,
     classificador: Runnable[Any, ClassificacaoIntencao] | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
+    recuperador: Any | None = None,
 ) -> CompiledStateGraph[Any, Any, Any, Any]:
-    """Compila o grafo. Os parâmetros opcionais permitem injetar LLMs falsos nos testes."""
+    """Compila o grafo. Os parâmetros opcionais permitem injetar LLMs falsos nos testes.
+
+    `recuperador` só é informado com `UTILIZAR_RAG=1`; sem ele o grafo não tem o nó de RAG.
+    """
     if modelo_resposta is None:
         modelo_resposta = construir_modelo_chat(config)
     classificador_final: Runnable[Any, ClassificacaoIntencao] = (
@@ -34,7 +38,7 @@ def construir_grafo(
         )
     )
 
-    nos = NosAgente(config, modelo_resposta, classificador_final)
+    nos = NosAgente(config, modelo_resposta, classificador_final, recuperador)
     g: StateGraph[Any, Any, Any, Any] = StateGraph(EstadoAgente)
     funcoes_dos_nos = {
         "sanitizar_entrada": nos.sanitizar_entrada,
@@ -45,6 +49,8 @@ def construir_grafo(
         "recusar": nos.recusar,
         "fallback": nos.fallback,
     }
+    if recuperador is not None:
+        funcoes_dos_nos["recuperar_contexto"] = nos.recuperar_contexto
     for nome, funcao in funcoes_dos_nos.items():
         g.add_node(nome, funcao)  # type: ignore[call-overload]
 
@@ -54,12 +60,14 @@ def construir_grafo(
         "classificar_intencao",
         rotear_por_intencao,
         {
-            "card_question": "gerar_resposta",
+            "card_question": "recuperar_contexto" if recuperador is not None else "gerar_resposta",
             "ambiguous": "pedir_esclarecimento",
             "out_of_scope": "recusar",
             "unsafe": "recusar",
         },
     )
+    if recuperador is not None:
+        g.add_edge("recuperar_contexto", "gerar_resposta")
     g.add_edge("gerar_resposta", "validar_resposta")
     g.add_conditional_edges(
         "validar_resposta",

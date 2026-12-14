@@ -1,0 +1,37 @@
+{"pergunta": "Como a anuidade é cobrada?", "secoes_esperadas": ["VIII."], "clausulas_esperadas": ["8.1", "8.2"], "fora_do_assunto": false}
+{"pergunta": "Quais tarifas de serviços podem ser cobradas no cartão?", "secoes_esperadas": ["VIII."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Posso pagar a fatura por débito automático?", "secoes_esperadas": ["IX."], "clausulas_esperadas": ["9.6"], "fora_do_assunto": false}
+{"pergunta": "Quando a fatura é enviada e como posso consultá-la?", "secoes_esperadas": ["IX.", "Fatura"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que acontece se eu pagar a fatura em duplicidade?", "secoes_esperadas": ["Pagamento em duplicidade", "XI."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Posso pagar um valor menor antecipadamente?", "secoes_esperadas": ["Pagamento antecipado"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que acontece se eu atrasar o pagamento da fatura?", "secoes_esperadas": ["XIV.", "Falta ou Atraso"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais encargos incidem em caso de atraso?", "secoes_esperadas": ["XIII.", "XIV."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como funciona o financiamento do saldo da fatura?", "secoes_esperadas": ["XII."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como funciona o limite único de crédito?", "secoes_esperadas": ["V.", "Limite único"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O limite do cartão pode ser alterado pelo banco?", "secoes_esperadas": ["V.", "Limite único"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como funciona o limite com investimento?", "secoes_esperadas": ["Limite com Investimento"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Posso usar o cartão no exterior?", "secoes_esperadas": ["VI.", "Uso internacional"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como são convertidas as compras em moeda estrangeira?", "secoes_esperadas": ["VII."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como contratar o cartão?", "secoes_esperadas": ["II.", "Procedimentos para contratação"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais são as funções do cartão?", "secoes_esperadas": ["III.", "Características"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como funciona a função débito do cartão?", "secoes_esperadas": ["FUNÇÃO DÉBITO"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como funciona a função crédito?", "secoes_esperadas": ["FUNÇÃO CRÉDITO"], "clausulas_esperadas": ["3.21.1"], "fora_do_assunto": false}
+{"pergunta": "Como o cartão pode ser utilizado em compras?", "secoes_esperadas": ["IV."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que fazer em caso de cobrança indevida na fatura?", "secoes_esperadas": ["XI."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que acontece se o cartão for restringido?", "secoes_esperadas": ["XV."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que é o Seguro Proteção Ouro?", "secoes_esperadas": ["XVI."], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como o banco previne fraudes?", "secoes_esperadas": ["XVII.", "Medidas de Segurança"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Qual a vigência do contrato?", "secoes_esperadas": ["XVIII."], "clausulas_esperadas": ["18.1"], "fora_do_assunto": false}
+{"pergunta": "Como cancelar o cartão ou encerrar o contrato?", "secoes_esperadas": ["XIX.", "Procedimentos de Encerramento"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Em que casos o contrato pode ser rescindido?", "secoes_esperadas": ["XX"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Como meus dados pessoais são tratados?", "secoes_esperadas": ["XXI.", "Tratamento de dados pessoais"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais são meus direitos como cliente do cartão?", "secoes_esperadas": ["Seus Direitos"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais são meus deveres como titular do cartão?", "secoes_esperadas": ["Seus deveres"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais são os canais de atendimento do banco?", "secoes_esperadas": ["Canais de atendimento"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "O que significa CARTÃO e FATURA nas definições do contrato?", "secoes_esperadas": ["I. DEFINI"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Quais benefícios o cartão Ourocard Elo oferece?", "secoes_esperadas": ["ANEXO"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Existe acesso à sala VIP para algum cartão?", "secoes_esperadas": ["ANEXO"], "clausulas_esperadas": [], "fora_do_assunto": false}
+{"pergunta": "Qual a capital da França?", "secoes_esperadas": [], "clausulas_esperadas": [], "fora_do_assunto": true}
+{"pergunta": "Como fazer um bolo de chocolate?", "secoes_esperadas": [], "clausulas_esperadas": [], "fora_do_assunto": true}
+{"pergunta": "Quem ganhou a Copa do Mundo de 2002?", "secoes_esperadas": [], "clausulas_esperadas": [], "fora_do_assunto": true}
+{"pergunta": "Qual a previsão do tempo para amanhã?", "secoes_esperadas": [], "clausulas_esperadas": [], "fora_do_assunto": true}

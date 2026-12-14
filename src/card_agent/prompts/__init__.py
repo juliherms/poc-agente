@@ -17,8 +17,7 @@ TEMPLATE_FALLBACK = (
     "Consulte o app ou a central de atendimento do seu cartão."
 )
 TEMPLATE_AVISO_DADO_SENSIVEL = (
-    "Por segurança, não compartilhe número do cartão, CVV ou CPF. "
-    "Esses dados foram ocultados."
+    "Por segurança, não compartilhe número do cartão, CVV ou CPF. Esses dados foram ocultados."
 )
 
 

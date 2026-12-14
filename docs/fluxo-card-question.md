@@ -34,7 +34,13 @@ flowchart TD
 
 ```python
 grafo.ainvoke(
-    {"pergunta_bruta": ..., "tentativas": 0, "erros_validacao": [], "tokens_prompt": 0, "tokens_resposta": 0},
+    {
+        "pergunta_bruta": ...,
+        "tentativas": 0,
+        "erros_validacao": [],
+        "tokens_prompt": 0,
+        "tokens_resposta": 0,
+    },
     config={"configurable": {"thread_id": session_id}},
 )
 ```
@@ -126,3 +132,21 @@ Para a OpenAI vão **somente**: o prompt de sistema, o histórico da sessão e a
 
 - Os logs em JSON trazem `request_id`, `session_id`, `intent`, `latency_ms` e tokens (evento `pergunta_respondida`).
 - Os testes em [tests/integration/test_graph.py](../tests/integration/test_graph.py) cobrem o caminho feliz, o retry, o fallback e o envio do texto mascarado ao LLM, usando um LLM falso.
+
+## 7. Com RAG (`UTILIZAR_RAG=1`)
+
+Com o RAG ligado, o caminho `card_question` ganha o nó `recuperar_contexto` antes de `gerar_resposta`. As demais intenções continuam sem consultar o banco nem a API de embeddings.
+
+```mermaid
+flowchart LR
+    C["classificar_intencao"] -->|card_question| R["recuperar_contexto<br/>(embedding da pergunta mascarada + busca no pgvector)"]
+    R --> D["gerar_resposta<br/>(prompt resposta_sistema_rag.md)"]
+    D --> E["validar_resposta<br/>(+ CITACAO_INVALIDA)"]
+```
+
+- **Consulta:** pergunta atual mascarada, precedida da pergunta anterior da sessão (se houver), para perguntas de acompanhamento.
+- **Estado:** só `trechos_ids` e `fontes` (seção, cláusulas, score). O texto dos trechos é lido por chave primária a cada tentativa em `gerar_resposta`, então o *retry* reaproveita o contexto sem novo embedding e o texto nunca chega ao checkpointer.
+- **Prompt:** os trechos entram no bloco `<contrato>` do *system prompt*; a pergunta continua em mensagem `human` separada.
+- **Degradação:** se o Postgres falhar, a resposta é gerada sem contexto (o prompt manda indicar o app ou a central oficial).
+- **Resposta HTTP:** `metadata.sources` traz seção, cláusulas e score de cada trecho usado (nunca o texto).
+- Testes: [tests/integration/test_graph_rag.py](../tests/integration/test_graph_rag.py).

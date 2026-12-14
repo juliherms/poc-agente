@@ -59,7 +59,9 @@ def test_session_id_informado_e_devolvido(criar_cliente: Callable[..., TestClien
 
 
 def test_fora_do_escopo(criar_cliente: Callable[..., TestClient]) -> None:
-    r = criar_cliente("out_of_scope").post("/v1/ask", json={"question": "Qual a capital da França?"})
+    r = criar_cliente("out_of_scope").post(
+        "/v1/ask", json={"question": "Qual a capital da França?"}
+    )
     assert r.status_code == 200
     assert r.json()["intent"] == "out_of_scope"
     assert r.json()["answer"].startswith("Posso ajudar apenas")
@@ -76,7 +78,13 @@ def test_dado_sensivel_gera_aviso(criar_cliente: Callable[..., TestClient]) -> N
 
 @pytest.mark.parametrize(
     "corpo",
-    [{"question": ""}, {"question": "   "}, {"question": "a" * 2001}, {}, {"question": "x", "session_id": "invalido"}],
+    [
+        {"question": ""},
+        {"question": "   "},
+        {"question": "a" * 2001},
+        {},
+        {"question": "x", "session_id": "invalido"},
+    ],
 )
 def test_requisicao_invalida_retorna_problem_details(
     criar_cliente: Callable[..., TestClient], corpo: dict[str, Any]
@@ -144,7 +152,9 @@ def test_logs_nao_contem_segredos_nem_dados_sensiveis(
     criar_cliente: Callable[..., TestClient], capsys: pytest.CaptureFixture[str]
 ) -> None:
     cliente = criar_cliente()
-    cliente.post("/v1/ask", json={"question": "Meu cartão 4111 1111 1111 1111 cvv 123 foi recusado"})
+    cliente.post(
+        "/v1/ask", json={"question": "Meu cartão 4111 1111 1111 1111 cvv 123 foi recusado"}
+    )
     saida = capsys.readouterr().out
     assert "pergunta_respondida" in saida  # log estruturado foi emitido
     assert "sk-chave-de-teste-123" not in saida

@@ -7,7 +7,9 @@ WORKDIR /app
 
 COPY pyproject.toml README.md ./
 COPY src ./src
-RUN pip install --no-cache-dir .
+# Documento do RAG (lido por POST /ingest/start quando UTILIZAR_RAG=1)
+COPY data ./data
+RUN pip install --no-cache-dir ".[redis,rag]"
 
 # Executa como usuário não root
 RUN useradd --create-home --uid 10001 agente

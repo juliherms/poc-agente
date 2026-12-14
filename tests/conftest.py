@@ -1,6 +1,7 @@
 """Fixtures compartilhadas: configuração de teste e LLMs falsos (sem rede)."""
 
 from collections.abc import Callable, Iterator
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -39,7 +40,8 @@ class LLMFalso:
             self.prompts_recebidos.append("\n".join(str(m.content) for m in mensagens))
             texto = self._respostas.pop(0) if len(self._respostas) > 1 else self._respostas[0]
             return AIMessage(
-                content=texto, usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15}
+                content=texto,
+                usage_metadata={"input_tokens": 10, "output_tokens": 5, "total_tokens": 15},
             )
 
         return RunnableLambda(_chamar)
@@ -53,3 +55,32 @@ def fabricar_classificador() -> Callable[[str], RunnableLambda[Any, Classificaca
         )
 
     return _fabricar
+
+
+# ── RAG ────────────────────────────────────────────────────────────────────
+RAIZ_PROJETO = Path(__file__).resolve().parents[1]
+CONTRATO = RAIZ_PROJETO / "data" / "ContratoCartoes.md"
+CHAVE_INGESTAO = "chave-de-ingestao-de-teste-123"
+DIMENSOES_TESTE = 256  # menor que 1536 para deixar os testes rápidos
+
+
+@pytest.fixture
+def ambiente_rag(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Liga o RAG por variáveis de ambiente, com embeddings pequenos e limiar zero."""
+    monkeypatch.setenv("UTILIZAR_RAG", "1")
+    monkeypatch.setenv("INGEST_API_KEY", CHAVE_INGESTAO)
+    monkeypatch.setenv("RAG_ARQUIVO", str(CONTRATO))
+    monkeypatch.setenv("EMBEDDING_DIMENSOES", str(DIMENSOES_TESTE))
+    monkeypatch.setenv("RAG_SCORE_MINIMO", "0")
+
+
+@pytest.fixture
+def config_rag() -> Configuracoes:
+    return Configuracoes(  # type: ignore[call-arg]
+        openai_api_key="sk-chave-de-teste-123",
+        utilizar_rag=1,
+        ingest_api_key=CHAVE_INGESTAO,
+        rag_arquivo=CONTRATO,
+        embedding_dimensoes=DIMENSOES_TESTE,
+        rag_score_minimo=0,
+    )

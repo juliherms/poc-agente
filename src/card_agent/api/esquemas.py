@@ -26,12 +26,21 @@ class RequisicaoPergunta(BaseModel):
         return valor
 
 
+class FonteResposta(BaseModel):
+    """Trecho do contrato usado na resposta (sem o texto)."""
+
+    section: str
+    clauses: list[str]
+    score: float
+
+
 class Metadados(BaseModel):
     model: str
     prompt_tokens: int
     completion_tokens: int
     latency_ms: int
     request_id: str
+    sources: list[FonteResposta] | None = None  # só existe com UTILIZAR_RAG=1
 
 
 class RespostaPergunta(BaseModel):

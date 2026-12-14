@@ -1,7 +1,7 @@
 """Testes com Redis Stack real. Rodar com:
 
-    docker compose up -d redis
-    REDIS_URL_TESTE=redis://localhost:6379/0 pytest -m redis
+docker compose up -d redis
+REDIS_URL_TESTE=redis://localhost:6379/0 pytest -m redis
 """
 
 import os
@@ -11,6 +11,7 @@ from typing import Any
 
 import pytest
 from redis.asyncio import Redis
+from redis.exceptions import ResponseError
 from tests.conftest import LLMFalso
 
 from card_agent.configuracao import Configuracoes
@@ -179,3 +180,43 @@ async def test_readiness_reflete_a_saude_do_redis() -> None:
     config = _config()
     async with abrir_memoria(config) as memoria:
         assert await memoria.verificar_saude() is True
+
+
+async def test_texto_do_contrato_nao_vai_para_o_redis(
+    fabricar_classificador: Callable[[str], Any],
+) -> None:
+    """Com RAG ligado, só ids e metadados das fontes são persistidos (RF-23)."""
+    from tests.rag.dubles import RecuperadorFalso
+
+    from card_agent.rag.modelos import Trecho
+
+    texto_do_trecho = "TEXTO-SECRETO-DO-CONTRATO-QUE-NAO-PODE-IR-PARA-O-REDIS"
+    recuperador = RecuperadorFalso([Trecho(3, "VIII. ANUIDADE", ("8.1",), texto_do_trecho, 0.7)])
+    config = _config(utilizar_rag=1)
+    sessao = f"teste-{uuid.uuid4()}"
+    llm = LLMFalso(["Conforme a cláusula 8.1."])
+
+    async with abrir_memoria(config) as memoria:
+        grafo = construir_grafo(
+            config,
+            modelo_resposta=llm.como_runnable(),
+            classificador=fabricar_classificador("card_question"),
+            checkpointer=memoria.checkpointer,
+            recuperador=recuperador,
+        )
+        await _invocar(grafo, "Como a anuidade é cobrada?", sessao)
+
+    assert texto_do_trecho in llm.prompts_recebidos[0]  # o LLM viu o contexto...
+    cliente = Redis.from_url(URL_TESTE)
+    try:
+        chaves = await _chaves_da_sessao(cliente, sessao)
+        assert chaves
+        for chave in chaves:
+            try:
+                valor = str(await cliente.json().get(chave))
+            except ResponseError:  # chaves que não são JSON (índices) guardam só nomes de chave
+                valor = str(await cliente.dump(chave))
+            assert texto_do_trecho not in valor  # ...mas o Redis não
+    finally:
+        await _limpar(cliente, sessao)
+        await cliente.aclose()

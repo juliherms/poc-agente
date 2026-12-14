@@ -5,9 +5,7 @@ from langchain_openai import ChatOpenAI
 from card_agent.configuracao import Configuracoes
 
 
-def construir_modelo_chat(
-    config: Configuracoes, *, temperatura: float | None = None
-) -> ChatOpenAI:
+def construir_modelo_chat(config: Configuracoes, *, temperatura: float | None = None) -> ChatOpenAI:
     """Cria o `ChatOpenAI` a partir da configuração.
 
     A chave é passada como `SecretStr`, portanto não é exposta em logs nem em `repr`.

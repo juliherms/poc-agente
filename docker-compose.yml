@@ -18,5 +18,28 @@ services:
       timeout: 3s
       retries: 5
 
+  postgres:
+    # PostgreSQL 17 com a extensão pgvector (banco vetorial do RAG)
+    image: pgvector/pgvector:0.8.1-pg17
+    container_name: card-agent-pgvector
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432" # somente localhost; 5433 evita conflito com um Postgres local
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-card_agent}
+      # Valor de desenvolvimento local; trocar fora do ambiente local. O padrão (e não `:?`)
+      # evita que uma variável ausente quebre também `docker compose up -d redis`.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-card_agent_local}
+      POSTGRES_DB: ${POSTGRES_DB:-card_agent}
+    volumes:
+      - pgvector-dados:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
 volumes:
   redis-dados:
+  pgvector-dados:

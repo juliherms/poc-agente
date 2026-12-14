@@ -13,6 +13,15 @@ from starlette.exceptions import HTTPException as ExcecaoHTTP
 
 from card_agent.api.esquemas import Problema
 
+
+class ErroApi(Exception):
+    """Erro de negócio da API, devolvido como Problem Details."""
+
+    def __init__(self, status: int, tipo: str, titulo: str, detalhe: str) -> None:
+        super().__init__(tipo)
+        self.status, self.tipo, self.titulo, self.detalhe = status, tipo, titulo, detalhe
+
+
 _log = structlog.get_logger("erros")
 _BASE_TIPO = "https://card-qa-agent/errors"
 
@@ -84,9 +93,16 @@ async def _erro_memoria(requisicao: Request, erro: Exception) -> JSONResponse:
     )
 
 
+async def _erro_api(requisicao: Request, erro: Exception) -> JSONResponse:
+    assert isinstance(erro, ErroApi)
+    return _problema(requisicao, erro.status, erro.tipo, erro.titulo, erro.detalhe)
+
+
 async def _erro_http(requisicao: Request, erro: Exception) -> JSONResponse:
     assert isinstance(erro, ExcecaoHTTP)
-    return _problema(requisicao, erro.status_code, "http-error", "Erro na requisição", str(erro.detail))
+    return _problema(
+        requisicao, erro.status_code, "http-error", "Erro na requisição", str(erro.detail)
+    )
 
 
 async def _erro_interno(requisicao: Request, erro: Exception) -> JSONResponse:
@@ -98,6 +114,7 @@ async def _erro_interno(requisicao: Request, erro: Exception) -> JSONResponse:
 
 def registrar_tratadores_de_erro(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _erro_validacao)
+    app.add_exception_handler(ErroApi, _erro_api)
     app.add_exception_handler(ExcecaoHTTP, _erro_http)
     app.add_exception_handler(openai.RateLimitError, _erro_limite)
     app.add_exception_handler(openai.OpenAIError, _erro_llm)

@@ -1,6 +1,6 @@
 """Estado do grafo e modelo de saída estruturada da classificação."""
 
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.messages import BaseMessage
 from langgraph.graph.message import add_messages
@@ -20,6 +20,9 @@ class EstadoAgente(TypedDict, total=False):
     tentativas: int
     tokens_prompt: int
     tokens_resposta: int
+    # RAG (UTILIZAR_RAG=1): só ids e metadados; o texto dos trechos nunca entra no estado.
+    trechos_ids: list[int]
+    fontes: list[dict[str, Any]]
 
 
 class ClassificacaoIntencao(BaseModel):

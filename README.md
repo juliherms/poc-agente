@@ -8,7 +8,7 @@ Especificação: [specs/2026-12-10-responder-perguntas-sobre-cartao-de-credito.m
 ```bash
 cp .env.example .env          # preencher OPENAI_API_KEY
 make install                  # ou: pip install -e ".[dev]"
-make run                      # ou: uvicorn card_agent.principal:app --port 8000
+make run                      # ou: uvicorn card_agent.main:app --port 8000
 
 curl -X POST http://localhost:8000/v1/ask \
   -H "Content-Type: application/json" \

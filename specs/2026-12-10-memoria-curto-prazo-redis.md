@@ -172,7 +172,7 @@ volumes:
 ```bash
 docker compose up -d redis          # sobe e aguarda o healthcheck
 # no .env: TIPO_MEMORIA=2
-uvicorn card_agent.principal:app --port 8000
+uvicorn card_agent.main:app --port 8000
 docker compose down                 # mantém o volume; use `down -v` para apagar os dados
 ```
 
@@ -220,7 +220,7 @@ async def abrir_checkpointer(config: Configuracoes) -> AsyncIterator[BaseCheckpo
 ### 7.2 Integração no *lifespan*
 
 ```python
-# src/card_agent/principal.py (trecho)
+# src/card_agent/main.py (trecho)
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     config = obter_configuracoes()
@@ -310,7 +310,7 @@ O limite continua cortando só o que vai ao LLM. O Redis guarda a conversa intei
 ├── pyproject.toml                      # + extra `redis`; marcador de teste `redis`
 ├── src/card_agent/
 │   ├── configuracao.py                 # + tipo_memoria, redis_*
-│   ├── principal.py                    # lifespan usa abrir_checkpointer
+│   ├── main.py                         # lifespan usa abrir_checkpointer
 │   ├── api/rotas.py                    # readiness considera o Redis
 │   ├── graph/construtor.py             # sem mudanças (já aceita `checkpointer`)
 │   └── memoria/

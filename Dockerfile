@@ -14,4 +14,4 @@ RUN useradd --create-home --uid 10001 agente
 USER agente
 
 EXPOSE 8000
-CMD ["uvicorn", "card_agent.principal:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "card_agent.main:app", "--host", "0.0.0.0", "--port", "8000"]

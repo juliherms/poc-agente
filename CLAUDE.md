@@ -6,7 +6,7 @@ Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar com o código d
 
 Tudo neste projeto deve ser escrito em **português do Brasil**: o próprio CLAUDE.md, o código (nomes de variáveis, funções, classes, módulos e arquivos), comentários, docstrings, mensagens de log e de erro, prompts, testes e documentação. Exceções: nomes de bibliotecas, APIs e frameworks (LangChain, LangGraph, FastAPI etc.), palavras-chave da linguagem e termos técnicos consagrados sem tradução usual (ex.: `checkpointer`, `thread_id`, `token`).
 
-Exceções que permanecem em inglês por fazerem parte de contratos externos: campos JSON da API (`question`, `session_id`, `intent`...), valores de intenção (`card_question`, `ambiguous`, `out_of_scope`, `unsafe`), nomes de variáveis de ambiente/campos de `Configuracoes` (`openai_api_key` etc.) e os tipos de erro Problem Details (`validation-error`, `llm-unavailable`...). Os nomes em inglês de PRD/spec (`sanitize_input`, `AgentState`...) têm equivalentes em português no código (`sanitizar_entrada`, `EstadoAgente`...). Por decisão explícita, o pacote `src/card_agent/graph/` tem nome em inglês (os módulos dentro dele, as funções e o atributo `app.state.grafo` continuam em português); os testes dele ficam em `tests/integration/test_graph.py`.
+Exceções que permanecem em inglês por fazerem parte de contratos externos: campos JSON da API (`question`, `session_id`, `intent`...), valores de intenção (`card_question`, `ambiguous`, `out_of_scope`, `unsafe`), nomes de variáveis de ambiente/campos de `Configuracoes` (`openai_api_key` etc.) e os tipos de erro Problem Details (`validation-error`, `llm-unavailable`...). Os nomes em inglês de PRD/spec (`sanitize_input`, `AgentState`...) têm equivalentes em português no código (`sanitizar_entrada`, `EstadoAgente`...). Por decisão explícita, o pacote `src/card_agent/graph/` tem nome em inglês (os módulos dentro dele, as funções e o atributo `app.state.grafo` continuam em português); os testes dele ficam em `tests/integration/test_graph.py`. O ponto de entrada também mantém o nome convencional `main.py`.
 
 ## Estado atual
 
@@ -21,7 +21,7 @@ A spec [specs/2026-12-10-responder-perguntas-sobre-cartao-de-credito.md](specs/2
 Ambiente: Python 3.12 (o `python` padrão da máquina é 3.11; use `py -3.12 -m venv .venv`). O `Makefile` usa `uv`, que pode não estar instalado; equivalentes diretos, com o venv ativo:
 
 - Instalar: `pip install -e ".[dev]"`
-- Rodar: `uvicorn card_agent.principal:app --reload --port 8000` (precisa de `.env` com `OPENAI_API_KEY`, ver `.env.example`)
+- Rodar: `uvicorn card_agent.main:app --reload --port 8000` (precisa de `.env` com `OPENAI_API_KEY`, ver `.env.example`)
 - Testes: `pytest --cov=card_agent --cov-fail-under=80`; um teste isolado: `pytest tests/unit/test_mascaramento.py::test_mascara_cpf_valido_com_e_sem_pontuacao`
 - Lint e tipos: `ruff check .` e `mypy` (strict; configurado em `pyproject.toml`)
 - Testes com Redis real: `docker compose up -d redis` e `REDIS_URL_TESTE=redis://localhost:6379/0 pytest -m redis` (ignorados por padrão via `addopts`). Use o banco `/0`: o RediSearch só cria índices nele.
@@ -29,7 +29,7 @@ Ambiente: Python 3.12 (o `python` padrão da máquina é 3.11; use `py -3.12 -m 
 
 ## Arquitetura
 
-Layout de `src/card_agent/`: `principal.py` (`criar_app`, lifespan que carrega a configuração, abre a memória e compila o grafo), `configuracao.py`, `memoria/fabrica.py` (backend do histórico), `api/` (`rotas`, `esquemas`, `erros`, `middleware`), `graph/` (`estado`, `entrada`, `construtor`, `roteamento`, `nos`, `validacao`), `llm/fabrica.py`, `prompts/` (`.md` + templates fixos em `__init__.py`), `seguranca/mascaramento.py`, `observabilidade/logs.py`.
+Layout de `src/card_agent/`: `main.py` (`criar_app`, lifespan que carrega a configuração, abre a memória e compila o grafo), `configuracao.py`, `memoria/fabrica.py` (backend do histórico), `api/` (`rotas`, `esquemas`, `erros`, `middleware`), `graph/` (`estado`, `entrada`, `construtor`, `roteamento`, `nos`, `validacao`), `llm/fabrica.py`, `prompts/` (`.md` + templates fixos em `__init__.py`), `seguranca/mascaramento.py`, `observabilidade/logs.py`.
 
 O núcleo é um `StateGraph` do LangGraph (`construir_grafo` em `graph/construtor.py`; checkpointer escolhido por `TIPO_MEMORIA`) com o estado do agente (`messages` via `add_messages`, `pergunta` já mascarada, `dados_sensiveis_detectados`, `intencao`, `resposta`, `erros_validacao`, `tentativas`):
 

@@ -1,4 +1,4 @@
-from card_agent.grafo.validacao import (
+from card_agent.graph.validacao import (
     DADO_SENSIVEL,
     MUITO_LONGA,
     VAZAMENTO_PROMPT,

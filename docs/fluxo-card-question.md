@@ -54,7 +54,7 @@ Mascara PAN (com Luhn), CPF, CVV e validade ([mascaramento.py](../src/card_agent
   2. o histórico da sessão (últimas `MAX_HISTORY_MESSAGES` mensagens anteriores);
   3. `human`: a pergunta atual, já mascarada.
 - **Resultado:** grava `intencao` no estado. Se a saída vier vazia, o código assume `ambiguous`, o caminho mais conservador.
-- O roteamento ([roteamento.py](../src/card_agent/grafo/roteamento.py)) leva `card_question` para `gerar_resposta`.
+- O roteamento ([roteamento.py](../src/card_agent/graph/roteamento.py)) leva `card_question` para `gerar_resposta`.
 
 ### 2.4 `gerar_resposta` (chamada 2 ao LLM)
 
@@ -68,7 +68,7 @@ Mascara PAN (com Luhn), CPF, CVV e validade ([mascaramento.py](../src/card_agent
 
 ### 2.5 `validar_resposta` (sem LLM)
 
-Regras em [validacao.py](../src/card_agent/grafo/validacao.py):
+Regras em [validacao.py](../src/card_agent/graph/validacao.py):
 
 | Regra | Reprova quando |
 |---|---|
@@ -125,4 +125,4 @@ Para a OpenAI vão **somente**: o prompt de sistema, o histórico da sessão e a
 ## 6. Como acompanhar na prática
 
 - Os logs em JSON trazem `request_id`, `session_id`, `intent`, `latency_ms` e tokens (evento `pergunta_respondida`).
-- Os testes em [tests/integration/test_grafo.py](../tests/integration/test_grafo.py) cobrem o caminho feliz, o retry, o fallback e o envio do texto mascarado ao LLM, usando um LLM falso.
+- Os testes em [tests/integration/test_graph.py](../tests/integration/test_graph.py) cobrem o caminho feliz, o retry, o fallback e o envio do texto mascarado ao LLM, usando um LLM falso.

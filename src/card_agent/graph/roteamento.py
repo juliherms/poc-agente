@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from card_agent.grafo.estado import EstadoAgente, Intencao
+from card_agent.graph.estado import EstadoAgente, Intencao
 
 
 def rotear_por_intencao(estado: EstadoAgente) -> Intencao:

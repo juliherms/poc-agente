@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 from card_agent.configuracao import Configuracoes, obter_configuracoes
-from card_agent.grafo.estado import ClassificacaoIntencao
+from card_agent.graph.estado import ClassificacaoIntencao
 
 
 @pytest.fixture(autouse=True)

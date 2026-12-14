@@ -14,11 +14,11 @@ Escrito para quem mantém o projeto. Responde três perguntas: o agente guarda h
 
 | Aspecto | Comportamento | Onde |
 |---|---|---|
-| Armazenamento | `MemorySaver` do LangGraph, dentro do processo Python | [construtor.py](../src/card_agent/grafo/construtor.py) |
+| Armazenamento | `MemorySaver` do LangGraph, dentro do processo Python | [construtor.py](../src/card_agent/graph/construtor.py) |
 | Chave da sessão | `session_id` vira o `thread_id` do checkpointer. Se o cliente não enviar, a API gera um UUID v4 e o devolve | [rotas.py](../src/card_agent/api/rotas.py) |
-| O que entra no histórico | Pergunta já **mascarada** e a resposta final. Respostas reprovadas na validação não entram. Recusa, esclarecimento e fallback entram | [nos.py](../src/card_agent/grafo/nos.py) |
-| Limite aplicado | As últimas `max_history_messages` mensagens **anteriores** à pergunta atual. Com `0`, o histórico é desativado | `NosAgente._historico` em [nos.py](../src/card_agent/grafo/nos.py) |
-| Quem recebe o histórico | O classificador de intenção e o gerador de resposta | [nos.py](../src/card_agent/grafo/nos.py) |
+| O que entra no histórico | Pergunta já **mascarada** e a resposta final. Respostas reprovadas na validação não entram. Recusa, esclarecimento e fallback entram | [nos.py](../src/card_agent/graph/nos.py) |
+| Limite aplicado | As últimas `max_history_messages` mensagens **anteriores** à pergunta atual. Com `0`, o histórico é desativado | `NosAgente._historico` em [nos.py](../src/card_agent/graph/nos.py) |
+| Quem recebe o histórico | O classificador de intenção e o gerador de resposta | [nos.py](../src/card_agent/graph/nos.py) |
 | Configuração | `MAX_HISTORY_MESSAGES` no `.env` (inteiro ≥ 0, padrão 10) | [configuracao.py](../src/card_agent/configuracao.py) |
 
 ## 3. Pontos de atenção
@@ -34,7 +34,7 @@ Escrito para quem mantém o projeto. Responde três perguntas: o agente guarda h
 
 ### 4.1 Teste automatizado (sem custo, sem OpenAI)
 
-Já existem testes em [tests/integration/test_grafo.py](../tests/integration/test_grafo.py):
+Já existem testes em [tests/integration/test_graph.py](../tests/integration/test_graph.py):
 
 | Teste | O que prova |
 |---|---|
@@ -43,7 +43,7 @@ Já existem testes em [tests/integration/test_grafo.py](../tests/integration/tes
 | `test_limite_zero_desativa_o_historico` | Com limite 0, nada do histórico é enviado |
 
 ```bash
-pytest tests/integration/test_grafo.py -k "historico or limite"
+pytest tests/integration/test_graph.py -k "historico or limite"
 ```
 
 ### 4.2 Teste manual contra a API real

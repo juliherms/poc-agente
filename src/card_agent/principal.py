@@ -12,7 +12,7 @@ from card_agent.api.erros import registrar_tratadores_de_erro
 from card_agent.api.middleware import MiddlewareContextoRequisicao
 from card_agent.api.rotas import roteador
 from card_agent.configuracao import Configuracoes, obter_configuracoes
-from card_agent.grafo.construtor import construir_grafo
+from card_agent.graph.construtor import construir_grafo
 from card_agent.memoria.fabrica import abrir_memoria
 from card_agent.observabilidade.logs import configurar_logs
 

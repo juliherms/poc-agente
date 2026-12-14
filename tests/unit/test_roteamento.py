@@ -1,5 +1,5 @@
-from card_agent.grafo.estado import EstadoAgente
-from card_agent.grafo.roteamento import rotear_apos_validacao, rotear_por_intencao
+from card_agent.graph.estado import EstadoAgente
+from card_agent.graph.roteamento import rotear_apos_validacao, rotear_por_intencao
 
 
 def test_rotear_por_intencao() -> None:

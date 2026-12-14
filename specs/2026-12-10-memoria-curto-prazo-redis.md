@@ -255,7 +255,7 @@ if config.tipo_memoria == 2:
 
 ### 7.4.1 Entrada do grafo sem texto original
 
-O checkpointer grava a **entrada** do grafo. Por isso a rota mascara a pergunta **antes** de invocá-lo (`grafo/entrada.py::montar_entrada`) e o estado não tem campo para o texto original. Sem isso, o PAN completo era gravado no checkpoint (descoberto pelo teste `test_dado_sensivel_nao_chega_ao_redis`).
+O checkpointer grava a **entrada** do grafo. Por isso a rota mascara a pergunta **antes** de invocá-lo (`graph/entrada.py::montar_entrada`) e o estado não tem campo para o texto original. Sem isso, o PAN completo era gravado no checkpoint (descoberto pelo teste `test_dado_sensivel_nao_chega_ao_redis`).
 
 ### 7.4.2 Alcance da renovação do TTL
 
@@ -312,7 +312,7 @@ O limite continua cortando só o que vai ao LLM. O Redis guarda a conversa intei
 │   ├── configuracao.py                 # + tipo_memoria, redis_*
 │   ├── principal.py                    # lifespan usa abrir_checkpointer
 │   ├── api/rotas.py                    # readiness considera o Redis
-│   ├── grafo/construtor.py             # sem mudanças (já aceita `checkpointer`)
+│   ├── graph/construtor.py             # sem mudanças (já aceita `checkpointer`)
 │   └── memoria/
 │       ├── __init__.py
 │       └── fabrica.py                  # abrir_checkpointer(config)

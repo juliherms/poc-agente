@@ -4,7 +4,7 @@ O mascaramento acontece **antes** de invocar o grafo: o texto original nunca ent
 estado e, portanto, nunca chega ao checkpointer (memória do processo ou Redis).
 """
 
-from card_agent.grafo.estado import EstadoAgente
+from card_agent.graph.estado import EstadoAgente
 from card_agent.seguranca.mascaramento import mascarar_dados_sensiveis
 
 

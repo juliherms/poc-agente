@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field, field_validator
 from pydantic.types import UUID4
 
 from card_agent.configuracao import obter_configuracoes
-from card_agent.grafo.estado import Intencao
+from card_agent.graph.estado import Intencao
 
 
 class RequisicaoPergunta(BaseModel):

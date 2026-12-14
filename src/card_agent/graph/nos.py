@@ -6,8 +6,8 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.runnables import Runnable
 
 from card_agent.configuracao import Configuracoes
-from card_agent.grafo.estado import ClassificacaoIntencao, EstadoAgente
-from card_agent.grafo.validacao import validar_resposta
+from card_agent.graph.estado import ClassificacaoIntencao, EstadoAgente
+from card_agent.graph.validacao import validar_resposta
 from card_agent.prompts import (
     TEMPLATE_ESCLARECIMENTO,
     TEMPLATE_FALLBACK,

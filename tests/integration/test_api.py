@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableLambda
 from tests.conftest import LLMFalso
 
 from card_agent.configuracao import Configuracoes
-from card_agent.grafo.construtor import construir_grafo
+from card_agent.graph.construtor import construir_grafo
 from card_agent.principal import criar_app
 
 SESSAO = "3f8a2c1e-7b4d-4e2a-9c6f-1d2e3f4a5b6c"

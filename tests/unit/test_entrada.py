@@ -1,4 +1,4 @@
-from card_agent.grafo.entrada import montar_entrada
+from card_agent.graph.entrada import montar_entrada
 
 
 def test_entrada_do_grafo_nunca_contem_o_texto_original() -> None:

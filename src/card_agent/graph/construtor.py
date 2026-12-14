@@ -10,9 +10,9 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
 from card_agent.configuracao import Configuracoes
-from card_agent.grafo.estado import ClassificacaoIntencao, EstadoAgente
-from card_agent.grafo.nos import NosAgente
-from card_agent.grafo.roteamento import rotear_apos_validacao, rotear_por_intencao
+from card_agent.graph.estado import ClassificacaoIntencao, EstadoAgente
+from card_agent.graph.nos import NosAgente
+from card_agent.graph.roteamento import rotear_apos_validacao, rotear_por_intencao
 from card_agent.llm.fabrica import construir_modelo_chat
 
 

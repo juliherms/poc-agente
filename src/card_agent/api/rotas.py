@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse
 
 from card_agent.api.esquemas import Metadados, Problema, RequisicaoPergunta, RespostaPergunta
-from card_agent.grafo.entrada import montar_entrada
+from card_agent.graph.entrada import montar_entrada
 from card_agent.prompts import TEMPLATE_AVISO_DADO_SENSIVEL
 
 roteador = APIRouter()

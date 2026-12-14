@@ -4,8 +4,8 @@ from typing import Any
 from tests.conftest import LLMFalso
 
 from card_agent.configuracao import Configuracoes
-from card_agent.grafo.construtor import construir_grafo
-from card_agent.grafo.entrada import montar_entrada
+from card_agent.graph.construtor import construir_grafo
+from card_agent.graph.entrada import montar_entrada
 from card_agent.prompts import TEMPLATE_ESCLARECIMENTO, TEMPLATE_FALLBACK, TEMPLATE_RECUSA
 
 
